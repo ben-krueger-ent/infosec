@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security-Adventskalender</title>
+<style>
+@font-face{font-family:"EntUbuntu";font-weight:300;src:local("Ubuntu Light"),local("Ubuntu-Light"),url("fonts/ubuntu-light.woff2") format("woff2")}
+@font-face{font-family:"EntUbuntu";font-weight:400;src:local("Ubuntu"),local("Ubuntu-Regular"),url("fonts/ubuntu-regular.woff2") format("woff2")}
+@font-face{font-family:"EntUbuntu";font-weight:500;src:local("Ubuntu Medium"),local("Ubuntu-Medium"),url("fonts/ubuntu-medium.woff2") format("woff2")}
+:root{--navy:#00263e;--navy2:#0a3552;--green:#00b588;--cyan:#65cfe9;--blue:#005bbb;--petrol:#15779b;--yellow:#fed100;--grey:#d9d9d9;--light:#f5f5f5;--text:#2b2b2b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"EntUbuntu",Ubuntu,"Segoe UI",system-ui,sans-serif;font-weight:300;color:#fff;background:var(--navy);min-height:100vh;overflow-x:hidden;position:relative}
+header{text-align:center;padding:26px 16px 4px;position:relative;z-index:2}
+.brand{font-weight:400;font-size:.95rem;letter-spacing:.5px;color:#fff;opacity:.9;margin-bottom:10px}
+.brand b{font-weight:500}
+h1{font-weight:300;font-size:clamp(1.5rem,3.6vw,2.6rem);margin:0;color:var(--cyan);text-transform:uppercase;letter-spacing:.5px;line-height:1.15}
+header p{margin:.6rem auto 0;color:#fff;opacity:.85;max-width:680px;font-size:1rem;line-height:1.45}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;max-width:980px;margin:22px auto 10px;padding:0 16px;position:relative;z-index:2}
+.cell{position:relative;z-index:2;aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;perspective:900px;font:inherit;color:inherit}
+.cell.open{z-index:1}
+.cell:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.inside{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#0f3f5f,#001726 78%);box-shadow:inset 0 5px 16px rgba(0,0,0,.65);display:grid;place-items:center}
+.inside svg{width:82%;height:82%;transition:transform .25s ease}
+.cell.open:hover .inside svg{transform:translateY(-3px) scale(1.05)}
+.door{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.1,.2,1)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{display:grid;place-items:center;box-shadow:0 5px 14px rgba(0,0,0,.35)}
+.front::before{content:"";position:absolute;inset:8px;border:2px solid rgba(255,255,255,.55)}
+.num{font-size:clamp(1.5rem,3.6vw,2.5rem);font-weight:300;color:#fff;position:relative}
+.cell.fest .front::after{content:"\2605";position:absolute;top:12px;right:14px;font-size:.9rem;color:var(--navy)}
+.cell.fest .num{color:var(--navy);font-weight:400}
+.cell.fest .front::before{border-color:rgba(0,38,62,.55)}
+.back{transform:rotateY(180deg);background:var(--light);box-shadow:inset 0 0 0 2px var(--grey)}
+.cell.open .door{transform:rotateY(-104deg);pointer-events:none}
+.cell.today:not(.open) .front{animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 3px var(--yellow),0 0 10px rgba(254,209,0,.35)}50%{box-shadow:0 0 0 3px var(--yellow),0 0 26px rgba(254,209,0,.8)}}
+.cell.shake .door{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.hint{text-align:center;color:#fff;opacity:.7;font-size:.85rem;margin:6px 16px 20px;position:relative;z-index:2}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff;color:var(--navy);padding:11px 20px;border-left:4px solid var(--yellow);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:.95rem;font-weight:400;transition:all .3s;pointer-events:none;z-index:10;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.snow i{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.45;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}.door{transition:none}.cell.today .front{animation:none}}
+
+dialog{border:0;border-radius:0;padding:0;max-width:800px;width:calc(100% - 32px);max-height:92vh;overflow:auto;background:#fff;color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.55);border-top:6px solid var(--green)}
+dialog.fest{border-top-color:var(--yellow)}
+dialog::backdrop{background:rgba(0,20,34,.78)}
+.dlg{display:grid;grid-template-columns:170px 1fr;gap:26px;padding:30px 30px 10px}
+.dlg-choco svg{width:100%;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.tag{font-size:.8rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--green);font-weight:500}
+dialog.fest .tag{color:var(--petrol)}
+.dlg h2{margin:.25rem 0 .6rem;font-size:2rem;font-weight:400;color:var(--navy);line-height:1.15}
+.dlg p.lead{margin:0;line-height:1.55;font-weight:400;font-size:1rem}
+.dlg p.lead + p.lead{margin-top:.7rem}
+.sig{margin-top:1rem;font-weight:500;color:var(--navy)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.cols[hidden]{display:none}
+.box{background:var(--light);padding:13px 15px;border-left:4px solid}
+.box.job{border-color:var(--blue)}.box.priv{border-color:var(--green)}
+.box h3{margin:0 0 6px;font-size:.95rem;font-weight:500;color:var(--navy);text-transform:uppercase;letter-spacing:.8px}
+.box ul{margin:0;padding-left:18px}.box li{margin:5px 0;line-height:1.45;font-size:.94rem;font-weight:400}
+.close{position:absolute;top:10px;right:12px;border:0;background:none;font-size:1.7rem;line-height:1;cursor:pointer;color:var(--navy);padding:4px 8px;font-family:inherit}
+.nav{display:flex;justify-content:space-between;gap:10px;padding:14px 30px 24px}
+.nav button{border:0;background:var(--navy);color:#fff;border-radius:0;padding:9px 16px;font:inherit;font-weight:400;font-size:.85rem;text-transform:uppercase;letter-spacing:.8px;cursor:pointer}
+.nav button:hover:not(:disabled){background:var(--green)}
+.nav button:disabled{opacity:.25;cursor:default}
+@media (max-width:760px){.grid{grid-template-columns:repeat(4,1fr);gap:10px}}
+@media (max-width:480px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.dlg{grid-template-columns:1fr;padding:26px 20px 6px}.dlg-choco{width:120px;margin:0 auto}.cols{grid-template-columns:1fr}.nav{padding:12px 20px 20px}}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg svg,.scene svg{width:100%;height:100%;display:block}
+.scene{position:relative;z-index:2;width:100%;aspect-ratio:4/1;max-height:300px;margin-top:4px;pointer-events:none}
+.hint{margin-bottom:0!important}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00263e"/><stop offset="1" stop-color="#0a3552"/></linearGradient>
+ <radialGradient id="moonglow"><stop offset="0" stop-color="#fed100" stop-opacity=".22"/><stop offset="1" stop-color="#fed100" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="1000" fill="url(#sky)"/><circle cx="663" cy="970" r="1" fill="#fff" opacity="0.45"/><circle cx="1333" cy="49" r="1" fill="#fff" opacity="0.65"/><circle cx="192" cy="374" r="1" fill="#fff" opacity="0.65"/><circle cx="439" cy="38" r="1" fill="#fff" opacity="0.45"/><circle cx="856" cy="71" r="1" fill="#fff" opacity="0.3"/><circle cx="1128" cy="434" r="1" fill="#fff" opacity="0.65"/><circle cx="253" cy="970" r="1" fill="#fff" opacity="0.65"/><circle cx="1284" cy="596" r="1" fill="#fff" opacity="0.65"/><circle cx="1199" cy="406" r="1" fill="#fff" opacity="0.3"/><circle cx="95" cy="570" r="1" fill="#fff" opacity="0.45"/><circle cx="858" cy="147" r="1" fill="#fff" opacity="0.65"/><circle cx="631" cy="573" r="1" fill="#fff" opacity="0.3"/><circle cx="1191" cy="584" r="1" fill="#fff" opacity="0.45"/><circle cx="199" cy="560" r="1" fill="#fff" opacity="0.65"/><circle cx="122" cy="633" r="1" fill="#fff" opacity="0.45"/><circle cx="1393" cy="544" r="1.8" fill="#fff" opacity="0.45"/><circle cx="953" cy="599" r="1.8" fill="#fff" opacity="0.45"/><circle cx="613" cy="254" r="1" fill="#fff" opacity="0.65"/><circle cx="1597" cy="249" r="1" fill="#fff" opacity="0.65"/><circle cx="614" cy="537" r="1.8" fill="#fff" opacity="0.45"/><circle cx="1493" cy="459" r="1.4" fill="#fff" opacity="0.65"/><circle cx="149" cy="120" r="1.8" fill="#fff" opacity="0.3"/><circle cx="1550" cy="350" r="1" fill="#fff" opacity="0.45"/><circle cx="863" cy="40" r="1" fill="#fff" opacity="0.65"/><circle cx="1173" cy="808" r="1.4" fill="#fff" opacity="0.45"/><circle cx="1423" cy="358" r="1.8" fill="#fff" opacity="0.65"/><circle cx="934" cy="70" r="1" fill="#fff" opacity="0.45"/><circle cx="970" cy="713" r="1" fill="#fff" opacity="0.3"/><circle cx="1497" cy="718" r="1.4" fill="#fff" opacity="0.65"/><circle cx="1183" cy="697" r="1.8" fill="#fff" opacity="0.45"/><circle cx="1467" cy="395" r="1.4" fill="#fff" opacity="0.3"/><circle cx="945" cy="363" r="1" fill="#fff" opacity="0.65"/><circle cx="239" cy="505" r="1" fill="#fff" opacity="0.3"/><circle cx="1573" cy="294" r="1" fill="#fff" opacity="0.65"/><circle cx="507" cy="407" r="1.8" fill="#fff" opacity="0.45"/><circle cx="165" cy="170" r="1.8" fill="#fff" opacity="0.45"/><circle cx="1125" cy="284" r="1" fill="#fff" opacity="0.45"/><circle cx="1126" cy="285" r="1.8" fill="#fff" opacity="0.45"/><circle cx="1398" cy="905" r="1.8" fill="#fff" opacity="0.3"/><circle cx="309" cy="84" r="1" fill="#fff" opacity="0.3"/><circle cx="475" cy="674" r="1" fill="#fff" opacity="0.3"/><circle cx="993" cy="851" r="1" fill="#fff" opacity="0.45"/><circle cx="577" cy="4" r="1" fill="#fff" opacity="0.45"/><circle cx="1094" cy="378" r="1.4" fill="#fff" opacity="0.3"/><circle cx="1414" cy="879" r="1" fill="#fff" opacity="0.45"/><circle cx="1597" cy="974" r="1.8" fill="#fff" opacity="0.45"/><circle cx="817" cy="403" r="1" fill="#fff" opacity="0.45"/><circle cx="1299" cy="410" r="1" fill="#fff" opacity="0.3"/><circle cx="137" cy="213" r="1.8" fill="#fff" opacity="0.3"/><circle cx="225" cy="348" r="1" fill="#fff" opacity="0.3"/><circle cx="0" cy="580" r="1" fill="#fff" opacity="0.65"/><circle cx="207" cy="971" r="1.4" fill="#fff" opacity="0.65"/><circle cx="52" cy="72" r="1" fill="#fff" opacity="0.65"/><circle cx="770" cy="152" r="1.4" fill="#fff" opacity="0.45"/><circle cx="1233" cy="372" r="1.8" fill="#fff" opacity="0.3"/><circle cx="236" cy="869" r="1.8" fill="#fff" opacity="0.45"/><circle cx="983" cy="495" r="1.4" fill="#fff" opacity="0.3"/><circle cx="295" cy="104" r="1.4" fill="#fff" opacity="0.65"/><circle cx="542" cy="490" r="1" fill="#fff" opacity="0.65"/><circle cx="47" cy="210" r="1.4" fill="#fff" opacity="0.3"/><circle cx="1413" cy="556" r="1" fill="#fff" opacity="0.65"/><circle cx="610" cy="658" r="1" fill="#fff" opacity="0.65"/><circle cx="534" cy="530" r="1.4" fill="#fff" opacity="0.3"/><circle cx="728" cy="790" r="1" fill="#fff" opacity="0.65"/><circle cx="1109" cy="797" r="1.4" fill="#fff" opacity="0.65"/><circle cx="456" cy="627" r="1" fill="#fff" opacity="0.3"/><circle cx="820" cy="757" r="1" fill="#fff" opacity="0.3"/><circle cx="1060" cy="504" r="1.4" fill="#fff" opacity="0.65"/><circle cx="59" cy="28" r="1.4" fill="#fff" opacity="0.45"/><circle cx="530" cy="198" r="1.4" fill="#fff" opacity="0.45"/><circle cx="1480" cy="357" r="1.4" fill="#fff" opacity="0.3"/><circle cx="451" cy="104" r="1" fill="#fff" opacity="0.45"/><circle cx="402" cy="345" r="1" fill="#fff" opacity="0.45"/><circle cx="1278" cy="921" r="1" fill="#fff" opacity="0.45"/><circle cx="1337" cy="352" r="1" fill="#fff" opacity="0.65"/><circle cx="245" cy="931" r="1.8" fill="#fff" opacity="0.65"/><circle cx="1536" cy="204" r="1.8" fill="#fff" opacity="0.3"/><circle cx="888" cy="808" r="1.4" fill="#fff" opacity="0.3"/><circle cx="1478" cy="405" r="1.8" fill="#fff" opacity="0.45"/><circle cx="1522" cy="969" r="1" fill="#fff" opacity="0.65"/><circle cx="325" cy="174" r="1" fill="#fff" opacity="0.3"/><circle cx="309" cy="604" r="1.8" fill="#fff" opacity="0.65"/><circle cx="299" cy="626" r="1.8" fill="#fff" opacity="0.65"/><circle cx="717" cy="159" r="1" fill="#fff" opacity="0.3"/><circle cx="29" cy="818" r="1" fill="#fff" opacity="0.65"/><circle cx="1534" cy="956" r="1" fill="#fff" opacity="0.45"/><circle cx="398" cy="845" r="1" fill="#fff" opacity="0.3"/><circle cx="515" cy="217" r="1.4" fill="#fff" opacity="0.65"/><circle cx="492" cy="782" r="1.4" fill="#fff" opacity="0.45"/><circle cx="1114" cy="429" r="1" fill="#fff" opacity="0.3"/><circle cx="1515" cy="362" r="1.8" fill="#fff" opacity="0.65"/><circle cx="1194" cy="834" r="1.8" fill="#fff" opacity="0.65"/><circle cx="267" cy="544" r="1" fill="#fff" opacity="0.65"/><circle cx="1045" cy="19" r="1.8" fill="#fff" opacity="0.3"/><circle cx="1246" cy="4" r="1" fill="#fff" opacity="0.3"/><circle cx="289" cy="484" r="1" fill="#fff" opacity="0.65"/><circle cx="126" cy="333" r="1.8" fill="#fff" opacity="0.3"/><circle cx="1147" cy="58" r="1" fill="#fff" opacity="0.3"/><circle cx="567" cy="43" r="1" fill="#fff" opacity="0.65"/><circle cx="926" cy="575" r="1" fill="#fff" opacity="0.3"/><circle cx="907" cy="333" r="1" fill="#fff" opacity="0.65"/><circle cx="567" cy="463" r="1.8" fill="#fff" opacity="0.65"/><circle cx="507" cy="715" r="1.4" fill="#fff" opacity="0.65"/><circle cx="414" cy="860" r="1.8" fill="#fff" opacity="0.3"/><circle cx="853" cy="124" r="1.8" fill="#fff" opacity="0.45"/><circle cx="647" cy="74" r="1" fill="#fff" opacity="0.45"/><circle cx="149" cy="217" r="1.4" fill="#fff" opacity="0.3"/><circle cx="1591" cy="158" r="1.4" fill="#fff" opacity="0.3"/><circle cx="518" cy="904" r="1" fill="#fff" opacity="0.45"/><circle cx="449" cy="764" r="1" fill="#fff" opacity="0.45"/>
+<circle cx="1190" cy="95" r="90" fill="url(#moonglow)"/>
+<path d="M1205 62a38 38 0 1 0 17 69a30 30 0 1 1-17-69z" fill="#fff6c0" opacity=".85"/>
+</svg></div>
+<div class="snow" aria-hidden="true"></div>
+<header>
+  <h1 id="title-text"></h1>
+  <p id="subtitle"></p>
+</header>
+<main class="grid" id="grid" aria-label="Adventskalender"></main>
+<p class="hint" id="hint"></p>
+<div class="scene" aria-hidden="true"><svg viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e4566"/><stop offset="1" stop-color="#001a2b"/></linearGradient></defs>
+<rect y="330" width="1600" height="70" fill="url(#sea)"/>
+<path d="M1380 345h60M1392 365h36" stroke="#fed100" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+<g transform="translate(275 -90) scale(.5)" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" opacity=".75">
+ <path d="M640 812h760l-58 66H712z" fill="#00263e"/>
+ <path d="M690 840h680"/>
+ <path d="M900 812V250M1140 812V200"/>
+ <path d="M1400 812l130-70"/>
+ <path d="M900 280c80 120 120 300 130 520H900z" fill="#ffffff" fill-opacity=".08"/>
+ <path d="M1140 230c100 150 150 360 160 570H1140z" fill="#ffffff" fill-opacity=".08"/>
+ <path d="M1135 300L1520 748L1160 790z" fill="#ffffff" fill-opacity=".06"/>
+ <path d="M900 250l-36 12 36 12" fill="#00b588" fill-opacity=".8" stroke="#00b588"/>
+ <path d="M1140 200l44 15-44 15" fill="#fed100" fill-opacity=".9" stroke="#fed100"/>
+ <path d="M640 812c-30-10-50-30-60-50"/>
+</g>
+<path d="M-60 338 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0 q22.5 -6 45.0 0 t45.0 0" stroke="#65cfe9" stroke-width="2.5" fill="none" opacity="0.45"/><path d="M-60 360 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0 q30.0 -7 60.0 0 t60.0 0" stroke="#65cfe9" stroke-width="2.5" fill="none" opacity="0.32"/><path d="M-60 382 q37.5 -8 75.0 0 t75.0 0 q37.5 -8 75.0 0 t75.0 0 q37.5 -8 75.0 0 t75.0 0 q37.5 -8 75.0 0 t75.0 0 q37.5 -8 75.0 0 t75.0 0 q37.5 -8 75.0 0 t75.0 0 q37.5 -8 75.0 0 t75.0 0 q37.5 -8 75.0 0 t75.0 0 q37.5 -8 75.0 0 t75.0 0 q37.5 -8 75.0 0 t75.0 0 q37.5 -8 75.0 0 t75.0 0 q37.5 -8 75.0 0 t75.0 0" stroke="#65cfe9" stroke-width="2.5" fill="none" opacity="0.22"/>
+</svg></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="info" aria-labelledby="dlg-title">
+  <button class="close" id="dlg-close" aria-label="Schließen">&times;</button>
+  <div class="dlg">
+    <div class="dlg-choco" id="dlg-choco"></div>
+    <div>
+      <div class="tag" id="dlg-tag"></div>
+      <h2 id="dlg-title"></h2>
+      <div id="dlg-text"></div>
+      <div class="cols" id="dlg-cols">
+        <div class="box job"><h3>Im Job</h3><ul id="dlg-job"></ul></div>
+        <div class="box priv"><h3>Privat</h3><ul id="dlg-priv"></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button id="dlg-prev">&lsaquo; Vorheriges Türchen</button>
+    <button id="dlg-next">Nächstes Türchen &rsaquo;</button>
+  </div>
+</dialog>
+
+<script>
+/* ====================== KONFIGURATION ====================== */
+const CONFIG = {
+  year: 2026,                       // Jahr des Kalenders
+  timeZone: "Europe/Berlin",        // maßgebliche Zeitzone für "heute"
+  title: "Security-Adventskalender",
+  subtitle: "Willkommen an Bord. Wir feiern gemeinsam Weihnachten auf hoher See. Jeden Tag ein Türchen: ein Begriff aus der Informationssicherheit, kurz erklärt, mit Tipps für den Job und für zu Hause.",
+  meldeweg: "Melde Verdachtsfälle und Vorfälle sofort über den bekannten Meldeweg an IT bzw. Informationssicherheit – telefonisch oder per Mail.",
+  storageKey: "security-advent-2026",
+  // Position der Türchen im Raster (klassisch durcheinander)
+  order: [7,15,3,20,11,1,23,9,18,5,13,24,2,16,10,21,6,12,19,4,22,14,8,17],
+  doorColors: ["#005bbb","#00b588","#15779b","#0a3552"],
+  festColor: "#fed100"
+};
+
+/* ====================== INHALTE ====================== */
+const DAYS = [
+ {term:"Phishing", icon:"hook",
+  text:"Gefälschte E-Mails, Nachrichten oder Webseiten sollen dich dazu bringen, Zugangsdaten einzugeben, Anhänge zu öffnen oder Geld zu überweisen. Typische Hebel sind Zeitdruck, Angst und Neugier.",
+  job:["Absender und Link-Ziel prüfen: Mauszeiger über den Link halten, nicht klicken.","Zugangsdaten nie über Links aus E-Mails eingeben – das Portal lieber selbst aufrufen.","Im Zweifel nicht antworten, sondern die Mail melden."],
+  priv:["Banken und Paketdienste fragen nie per Mail oder SMS nach PIN, TAN oder Passwort.","App oder Webseite direkt öffnen, statt dem Link in der Nachricht zu folgen."]},
+ {term:"MFA", icon:"mfa",
+  text:"Mehr-Faktor-Authentisierung: Zusätzlich zum Passwort braucht es einen zweiten Nachweis, etwa eine App-Bestätigung, einen Hardware-Token oder den Fingerabdruck. Ein gestohlenes Passwort allein reicht dann nicht mehr.",
+  job:["MFA-Anfragen nur bestätigen, wenn du dich gerade selbst anmeldest.","Unerwartete Push-Anfragen ablehnen und melden – Angreifer setzen auf Ermüdung (MFA-Fatigue)."],
+  priv:["MFA zuerst fürs E-Mail-Postfach aktivieren – darüber laufen alle Passwort-Resets.","Danach Cloud, Banking, Online-Shops und Social Media absichern.","Wiederherstellungscodes ausdrucken und sicher aufbewahren."]},
+ {term:"Passwortmanager", icon:"safe",
+  text:"Ein Passwortmanager speichert alle Passwörter verschlüsselt hinter einem starken Master-Passwort und erzeugt zufällige Passwörter. So bekommt jeder Dienst ein eigenes, starkes Passwort.",
+  job:["Für dienstliche Passwörter KeePass verwenden – keine Passwörter in Excel, Notizen oder auf Zetteln.","Nutze die Auto-Type-Funktion von KeePass, um Anmeldedaten automatisch auszufüllen, statt sie abzutippen oder über die Zwischenablage zu kopieren."],
+  priv:["Auch privat einen Passwortmanager nutzen – KeePass kennst du ja schon aus dem Job.","Master-Passwort als lange Passphrase wählen und zusätzlich MFA aktivieren."]},
+ {term:"Passkey", icon:"key",
+  text:"Anmeldung ohne Passwort: Ein kryptografisches Schlüsselpaar, dessen geheimer Teil auf deinem Gerät bleibt und per Fingerabdruck, Gesicht oder PIN freigegeben wird. Passkeys sind an die echte Webseite gebunden – Phishing-Seiten können sie nicht abgreifen.",
+  job:["Wo angeboten und freigegeben, Passkeys oder FIDO2-Schlüssel bevorzugen.","Geräte mit Passkeys gut sperren – die Geräte-PIN wird zum Schlüssel."],
+  priv:["Passkeys bei großen Diensten einrichten (Google, Apple, Microsoft, Amazon, PayPal …).","Mindestens zwei Geräte oder Wege hinterlegen, damit du dich bei Verlust nicht aussperrst."]},
+ {term:"Social Engineering", icon:"mask",
+  text:"Manipulation von Menschen statt Angriff auf Technik: Angreifer nutzen Hilfsbereitschaft, Autorität, Neugier oder Zeitdruck aus, um an Informationen oder Zugang zu kommen.",
+  job:["Ungewöhnliche Bitten über einen zweiten, bekannten Kanal rückbestätigen.","Unbekannte nicht einfach durch gesicherte Türen mitnehmen (Tailgating).","„Da muss ich erst nachfragen“ ist immer eine gute Antwort."],
+  priv:["Vorsicht bei Anrufen vom angeblichen Support, Gewinnspielen und Enkeltrick-Varianten.","Weniger Persönliches öffentlich posten – es macht Angriffe glaubwürdiger."]},
+ {fest:true, term:"Ho, ho, ho – der Nikolaus war da!", tag:"6. Dezember · Nikolaustag", icon:"boot",
+  greeting:["Heute bleibt die Belehrung im Sack. Der Nikolaus hat stattdessen die Stiefel gefüllt – mit Nüssen, Mandarinen und einem extra großen Stück Schokolade.","Gönn dir eine kleine Pause, einen Lebkuchen und einen Moment Ruhe zwischen all den Terminen. Morgen geht es mit dem nächsten Türchen weiter."],
+  sig:"Einen fröhlichen Nikolaustag wünschen dir deine Kollegen vom InfoSec- und Admin-Team"},
+ {term:"Updates & Patches", icon:"update",
+  text:"Updates schließen Sicherheitslücken, die oft bereits aktiv ausgenutzt werden. Zwischen einem veröffentlichten Patch und den ersten Angriffen liegen manchmal nur Tage.",
+  job:["Neustart-Aufforderungen nicht wochenlang wegklicken.","Software nur aus verlässlichen Quellen beziehen, also direkt beim Hersteller oder über die freigegebene Softwareverteilung.","Bei Downloads die vom Hersteller veröffentlichte Prüfsumme vergleichen (z. B. mit certutil -hashfile datei SHA256). SHA-256 bevorzugen – MD5 gilt als veraltet."],
+  priv:["Automatische Updates für Smartphone, PC, Browser und Router einschalten.","Geräte ohne Updates mehr (alte Router, Smart-Home-Billiggeräte) austauschen."]},
+ {term:"Backup", icon:"backup",
+  text:"Eine Sicherungskopie ist die letzte Verteidigungslinie gegen Ransomware, Defekte und Versehen. Ein Backup ist nur so gut wie die letzte erfolgreiche Wiederherstellung.",
+  job:["Dateien in den vorgesehenen Ablagen speichern, nicht nur lokal auf dem Desktop – nur dort greift die Sicherung."],
+  priv:["3-2-1-Regel: drei Kopien, zwei verschiedene Medien, eine davon außer Haus oder offline.","Wiederherstellung einmal ausprobieren – am besten mit den Familienfotos."]},
+ {term:"Ransomware", icon:"ransom",
+  text:"Schadsoftware, die Daten verschlüsselt und Lösegeld fordert – oft kombiniert mit der Drohung, gestohlene Daten zu veröffentlichen. Für kritische Infrastrukturen eines der größten Risiken überhaupt.",
+  job:["Bei Verdacht (seltsame Dateiendungen, Erpresserhinweis): Netzwerkkabel ziehen bzw. WLAN aus, Gerät aber eingeschaltet lassen.","Sofort melden und nicht selbst „aufräumen“."],
+  priv:["Ein Offline-Backup ist der beste Schutz.","Kein Lösegeld zahlen, sondern Anzeige bei der Polizei erstatten."]},
+ {term:"Quishing", icon:"qr",
+  text:"Phishing per QR-Code – auf Briefen, Plakaten, Parkautomaten oder in E-Mails. Der Code führt auf eine gefälschte Seite, und das Ziel ist vor dem Scannen nicht zu erkennen.",
+  job:["QR-Codes in Mails, die zu Login-Seiten führen („MFA neu einrichten“), nicht scannen, sondern melden.","Die angezeigte Adresse vor dem Öffnen prüfen."],
+  priv:["Auf überklebte Codes an Ladesäulen und Parkautomaten achten.","Lieber über die offizielle App bezahlen."]},
+ {term:"CEO-Fraud", icon:"tie",
+  text:"Betrüger geben sich als Geschäftsführung oder Lieferant aus und fordern eilige, „vertrauliche“ Überweisungen oder melden eine neue Bankverbindung. Der Schaden ist oft sechs- bis siebenstellig.",
+  job:["Zahlungsanweisungen und Kontoänderungen immer über eine bekannte Telefonnummer rückbestätigen – nie über die Kontaktdaten aus der Mail.","Vier-Augen-Prinzip auch unter Zeitdruck einhalten. Verlangte Geheimhaltung ist ein Warnsignal."],
+  priv:["Dieselbe Masche privat: „Hallo Mama, das ist meine neue Nummer“. Immer unter der alten Nummer zurückrufen."]},
+ {term:"Vishing & Deepfakes", icon:"phone",
+  text:"Betrug per Telefon (Voice-Phishing), zunehmend mit KI-geklonten Stimmen oder gefälschten Videocalls. Wenige Sekunden Audiomaterial reichen inzwischen für einen Stimmklon.",
+  job:["Bei ungewöhnlichen Bitten per Anruf oder Video: auflegen und über die bekannte Nummer zurückrufen.","Keine Passwörter oder MFA-Codes am Telefon herausgeben."],
+  priv:["Mit der Familie ein Codewort für echte Notfälle vereinbaren.","Angezeigte Rufnummern lassen sich fälschen (Call-ID-Spoofing)."]},
+ {term:"Malware", icon:"bug",
+  text:"Oberbegriff für Schadsoftware: Viren, Trojaner, Spyware, Infostealer. Sie kommt über Anhänge, manipulierte Downloads, Makros oder gefälschte Werbung.",
+  job:["Makros in Office-Dokumenten aus unbekannten Quellen nicht aktivieren.","Browser-Erweiterungen (Plugins) nur installieren, wenn sie wirklich nötig sind und von einem bekannten Anbieter stammen – sie können alles mitlesen, was du im Browser tust.","Warnungen des Virenschutzes nicht wegklicken, sondern melden."],
+  priv:["Software nur aus offiziellen Quellen und App-Stores installieren.","Finger weg von Cracks und „Gratis-Vollversionen“ – Infostealer klauen gespeicherte Browser-Passwörter.","Browser-Erweiterungen regelmäßig ausmisten – auch harmlose Plugins werden manchmal verkauft und mit Schadcode aktualisiert."]},
+ {term:"Öffentliches WLAN & VPN", icon:"wifi",
+  text:"Hotel-, Bahn- oder Café-WLANs sind geteilte Netze. Angreifer können Hotspots mit vertrauten Namen aufspannen und Verbindungen mitlesen oder umleiten. Ein VPN baut einen verschlüsselten Tunnel ins Firmennetz auf und schützt deine Daten auf diesem Weg.",
+  job:["Unterwegs nur mit aktivem Firmen-VPN arbeiten oder den Mobil-Hotspot nutzen.","Auf Bildschirm und Gespräche in der Öffentlichkeit achten – eine Sichtschutzfolie hilft."],
+  priv:["Automatisches Verbinden mit bekannten WLANs abschalten.","Online-Banking lieber über das Mobilfunknetz.","Kostenlose VPN-Apps meiden – oft bezahlst du mit deinen Daten."]},
+ {term:"USB-Sticks", icon:"usb",
+  text:"Gefundene oder verschenkte USB-Geräte können Schadsoftware enthalten oder sich als Tastatur ausgeben und blitzschnell Befehle eintippen (BadUSB).",
+  job:["Fundsticks nicht einstecken, sondern abgeben und melden.","Nur dienstlich freigegebene Datenträger verwenden."],
+  priv:["Werbegeschenke und Fundstücke nicht aus Neugier ausprobieren.","Öffentliche USB-Ladebuchsen meiden – lieber eigenes Netzteil oder einen Datenblocker nutzen."]},
+ {term:"Clean Desk", icon:"desk",
+  text:"Am Arbeitsplatz bleiben keine vertraulichen Unterlagen, Passwortzettel oder entsperrten Bildschirme zurück – weder für Besucher noch für die Reinigung oder Neugierige.",
+  job:["Bildschirm beim Verlassen sperren (Windows: Win + L).","Ausdrucke sofort abholen, Vertrauliches wegschließen oder in den Datenschutzbehälter."],
+  priv:["Im Homeoffice den Laptop sperren, wenn Familie oder Gäste im Raum sind.","Briefe mit persönlichen Daten schreddern statt ins Altpapier werfen."]},
+ {term:"Verschlüsselung", icon:"lock",
+  text:"Verschlüsselung macht Daten ohne passenden Schlüssel unlesbar – auf Festplatten und USB-Sticks ebenso wie bei der Übertragung (HTTPS, verschlüsselte Mails).",
+  job:["Vertrauliche Daten nur verschlüsselt oder über freigegebene Austauschplattformen versenden."],
+  priv:["Geräteverschlüsselung aktivieren (BitLocker, FileVault; Smartphones mit PIN meist automatisch).","Messenger mit Ende-zu-Ende-Verschlüsselung nutzen."]},
+ {term:"Informationsklassifizierung", icon:"tag",
+  text:"Informationen werden nach Schutzbedarf eingestuft, etwa öffentlich, intern, vertraulich oder streng vertraulich. Die Stufe bestimmt, wie man Daten speichert, teilt und entsorgt.",
+  job:["Dokumente schon beim Erstellen einstufen und kennzeichnen.","Vor dem Teilen prüfen: Darf die Empfängerin das wirklich sehen?"],
+  priv:["Ausweiskopien, Gesundheits- und Finanzdaten sind auch privat „streng vertraulich“ – nicht offen in Cloud-Ordnern oder Chats ablegen."]},
+ {term:"Need-to-know", icon:"eye",
+  text:"Jede Person bekommt nur Zugriff auf die Informationen und Systeme, die sie für ihre Aufgaben braucht (Prinzip der minimalen Rechte). Das begrenzt den Schaden, falls ein Konto übernommen wird.",
+  job:["Freigaben an konkrete Personen statt „jeder mit dem Link“."],
+  priv:["App-Berechtigungen am Smartphone (Standort, Kontakte, Mikrofon) regelmäßig ausmisten.","Geteilte Cloud-Links nach Gebrauch wieder deaktivieren."]},
+ {term:"XDR", icon:"radar",
+  text:"Extended Detection and Response: Eine Sicherheitsplattform führt Signale von Endgeräten, E-Mail, Netzwerk und Identitäten zusammen, erkennt Angriffe und reagiert automatisch – zum Beispiel, indem sie ein infiziertes Gerät vom Netz isoliert.",
+  job:["Ist dein Gerät plötzlich vom Netz getrennt, kann eine automatische Schutzreaktion dahinterstecken: Ruhe bewahren und die IT kontaktieren.","Sicherheitssoftware nie deaktivieren – auch nicht „nur kurz“."],
+  priv:["Zu Hause reicht meist der eingebaute Virenschutz plus Updates – entscheidend ist, Warnungen ernst zu nehmen."]},
+ {term:"KI sicher nutzen", icon:"spark",
+  text:"KI-Assistenten sind hilfreich, aber Eingaben können gespeichert, ausgewertet oder fürs Training verwendet werden. Und Antworten können überzeugend klingen und trotzdem falsch sein.",
+  job:["Nur freigegebene KI-Tools verwenden.","Keine vertraulichen, personenbezogenen oder Kundendaten in öffentliche KI-Dienste kopieren.","Ergebnisse prüfen, bevor du sie weitergibst."],
+  priv:["Keine Ausweise, Gesundheitsdaten oder Fotos anderer Menschen hochladen.","In den Einstellungen nachsehen, ob deine Chats fürs Training genutzt werden."]},
+ {term:"Paket- & Geschenkebetrug", icon:"gift",
+  text:"Zur Weihnachtszeit ist Hochsaison für gefälschte Paketbenachrichtigungen, Fake-Shops mit Traumpreisen und Gutscheinkarten-Betrug.",
+  job:["Wer am Telefon oder per Mail Zahlung per Gutscheinkarte verlangt, ist ein Betrüger – auch wenn er sich als Kollege oder Chefin ausgibt.","Dienstliche Bestellungen nur über die üblichen Prozesse."],
+  priv:["Sendungsstatus nur in der App oder auf der Seite des Paketdienstes prüfen.","Unbekannte Shops vorher prüfen, z. B. mit dem Fakeshop-Finder der Verbraucherzentrale.","Keine Vorkasse an Unbekannte."]},
+ {term:"Sicherheitsvorfall melden", icon:"bell",
+  text:"Ein Sicherheitsvorfall ist alles, was Vertraulichkeit, Integrität oder Verfügbarkeit gefährdet: der Klick auf einen Phishing-Link, ein verlorenes Handy, eine falsch versendete Mail. Frühes Melden begrenzt den Schaden – Schuldfragen spielen dabei keine Rolle.",
+  job:["__MELDEWEG__","Lieber einmal zu viel melden als einmal zu spät.","Nichts löschen oder vertuschen – Spuren helfen bei der Aufklärung."],
+  priv:["Betrug bei der Bank und bei der Polizei (Onlinewache) melden.","Phishing-Mails an das Phishing-Radar der Verbraucherzentrale weiterleiten."]},
+ {fest:true, term:"Frohe Weihnachten!", tag:"24. Dezember · Heiligabend", icon:"star",
+  greeting:["Ob bei dir heute der Weihnachtsmann durch den Kamin kommt oder das Christkind das Glöckchen läutet: Hinter diesem Türchen gibt es keine Tipps mehr, nur noch Festtagsfreude.","Danke, dass du die letzten 23 Türchen mit uns geöffnet hast. Wir wünschen dir und deinen Liebsten ein frohes, friedliches Weihnachtsfest, erholsame Feiertage und einen guten Rutsch ins neue Jahr."],
+  sig:"Frohe Weihnachten wünschen dir deine Kollegen vom InfoSec- und Admin-Team"}
+];
+
+/* ====================== SYMBOLE (Strichgrafiken, 100x100) ====================== */
+const ICONS = {
+ hook:'<circle cx="56" cy="24" r="5"/><path d="M56 29v31a13 13 0 0 1-26 0v-8l8 7"/>',
+ mfa:'<rect x="36" y="22" width="28" height="54" rx="5"/><path d="M43 48l5 5 10-11"/><path d="M47 68h6"/>',
+ safe:'<rect x="26" y="26" width="48" height="44" rx="5"/><circle cx="50" cy="48" r="10"/><path d="M50 38v4M50 54v4M40 48h4M56 48h4M33 70v6M67 70v6"/>',
+ key:'<circle cx="34" cy="50" r="11"/><path d="M45 50h30M66 50v9M74 50v7"/>',
+ mask:'<path d="M26 36c10-6 38-6 48 0c0 20-10 32-24 32S26 56 26 36z"/><path d="M36 46c3-3 7-3 10 0M54 46c3-3 7-3 10 0"/><path d="M42 58c5 3 11 3 16 0"/>',
+ update:'<path d="M70 42a21 21 0 0 0-38-6"/><path d="M30 24v12h12"/><path d="M30 58a21 21 0 0 0 38 6"/><path d="M70 76V64H58"/>',
+ backup:'<ellipse cx="50" cy="30" rx="20" ry="7"/><path d="M30 30v38c0 4 9 7 20 7s20-3 20-7V30"/><path d="M30 49c0 4 9 7 20 7s20-3 20-7"/>',
+ ransom:'<path d="M32 22h24l12 12v42H32z"/><path d="M56 22v12h12"/><rect x="41" y="54" width="18" height="14" rx="2"/><path d="M45 54v-4a5 5 0 0 1 10 0v4"/>',
+ qr:'<rect x="27" y="27" width="17" height="17" rx="2"/><rect x="56" y="27" width="17" height="17" rx="2"/><rect x="27" y="56" width="17" height="17" rx="2"/><path d="M56 56h7v7M70 56h3M56 70v3h7M70 64v9"/>',
+ tie:'<path d="M43 22h14l-4 9 8 31-11 12-11-12 8-31z"/>',
+ phone:'<path d="M35 24h9l5 13-7 5c3 7 9 13 16 16l5-7 13 5v9c0 4-3 6-7 6C45 71 29 55 29 31c0-4 2-7 6-7z"/>',
+ bug:'<ellipse cx="50" cy="55" rx="13" ry="17"/><circle cx="50" cy="34" r="7"/><path d="M50 42v29M37 52H26M74 52H63M38 64l-10 6M62 64l10 6M44 29l-6-7M56 29l6-7"/>',
+ wifi:'<path d="M23 44a38 38 0 0 1 54 0M31 54a26 26 0 0 1 38 0M40 63a13 13 0 0 1 20 0"/><circle cx="50" cy="72" r="3"/>',
+ shield:'<path d="M50 22l22 8v18c0 14-9 24-22 30c-13-6-22-16-22-30V30z"/><path d="M39 50h22M54 43l7 7-7 7"/>',
+ usb:'<rect x="40" y="20" width="20" height="16" rx="2"/><path d="M46 27h2M52 27h2"/><rect x="34" y="36" width="32" height="42" rx="6"/>',
+ desk:'<path d="M22 62h56M28 62v14M72 62v14"/><rect x="36" y="34" width="28" height="20" rx="2"/><path d="M50 54v8"/><path d="M70 26v10M65 31h10"/>',
+ lock:'<rect x="30" y="46" width="40" height="30" rx="4"/><path d="M38 46v-8a12 12 0 0 1 24 0v8"/><circle cx="50" cy="58" r="3"/><path d="M50 61v6"/>',
+ tag:'<path d="M26 28h24l26 26-22 22-28-26z"/><circle cx="37" cy="39" r="4"/>',
+ eye:'<path d="M20 50c9-12 19-18 30-18s21 6 30 18c-9 12-19 18-30 18S29 62 20 50z"/><circle cx="50" cy="50" r="9"/>',
+ zero:'<path d="M50 22l22 8v18c0 14-9 24-22 30c-13-6-22-16-22-30V30z"/><ellipse cx="50" cy="49" rx="7" ry="11"/>',
+ radar:'<circle cx="50" cy="50" r="25"/><circle cx="50" cy="50" r="13"/><path d="M50 50l18-18"/><circle cx="61" cy="59" r="2.5"/>',
+ spark:'<path d="M45 22c2 13 7 18 20 20-13 2-18 7-20 20-2-13-7-18-20-20 13-2 18-7 20-20z"/><path d="M68 58c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9z"/>',
+ bell:'<path d="M34 64V48a16 16 0 0 1 32 0v16l5 6H29z"/><path d="M45 74a5 5 0 0 0 10 0"/><path d="M50 26v6"/>',
+ boot:'<path d="M38 22h20v32l12 5c6 2 9 6 9 11v6H34V22z"/><path d="M34 32h24"/><path d="M46 64v12M60 64v12"/>',
+ star:'<path d="M50 20l8.5 18.5 20 2.2-15 13.6 4.3 19.7L50 63.8 32.2 74l4.3-19.7-15-13.6 20-2.2z"/>',
+ gift:'<rect x="29" y="46" width="42" height="30" rx="2"/><rect x="25" y="37" width="50" height="10" rx="2"/><path d="M50 37v39"/><path d="M50 37c-4-10-15-12-14-5 1 4 9 5 14 5 5 0 13-1 14-5 1-7-10-5-14 5z"/>'
+};
+
+/* ====================== SCHOKOLADE ====================== */
+const CHOCS = [
+ {base:"#7b4a2b", light:"#a16a45", dark:"#4a2914", hi:"#c99a72", rim:"#5c3720"},  // Vollmilch
+ {base:"#43251a", light:"#5f392a", dark:"#1f0f08", hi:"#8b5b45", rim:"#2f1910"},  // Zartbitter
+ {base:"#eadcc2", light:"#fbf2e2", dark:"#b89d74", hi:"#ffffff", rim:"#d2bd98"}   // Weiß
+];
+const GOLD = {base:"#d9a521", light:"#ffe066", dark:"#8a6410", hi:"#fff6c0", rim:"#b8860b"}; // Goldfolie für Festtage
+let uid = 0;
+function chocolate(day){
+  const d = DAYS[day-1], c = d.fest ? GOLD : CHOCS[(day-1)%3], round = d.fest ? true : day%2===0, id = "c"+day+"_"+(uid++);
+  const outer = round ? '<circle cx="50" cy="50" r="44"' : '<rect x="6" y="6" width="88" height="88" rx="17"';
+  const inner = round ? '<circle cx="50" cy="50" r="35"' : '<rect x="15" y="15" width="70" height="70" rx="11"';
+  const icon = ICONS[d.icon] || "";
+  const g = (stroke,dx,dy,op) => `<g transform="translate(${dx} ${dy}) translate(50 50) scale(.74) translate(-50 -50)" fill="none" stroke="${stroke}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="${op}">${icon}</g>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schokolade mit Symbol zu Türchen ${day}">
+  <defs>
+    <linearGradient id="${id}o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.light}"/><stop offset=".55" stop-color="${c.base}"/><stop offset="1" stop-color="${c.dark}"/></linearGradient>
+    <linearGradient id="${id}i" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.rim}"/><stop offset=".5" stop-color="${c.base}"/><stop offset="1" stop-color="${c.light}"/></linearGradient>
+    <radialGradient id="${id}s" cx=".3" cy=".25" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="51" cy="92" rx="36" ry="5" fill="#000" opacity=".35"/>
+  ${outer} fill="url(#${id}o)"/>
+  ${inner} fill="url(#${id}i)"/>
+  ${g(c.dark,1.6,1.8,.75)}
+  ${g(c.hi,-1,-1,.7)}
+  ${g(c.light,0,0,1)}
+  ${outer} fill="url(#${id}s)"/>
+</svg>`;
+}
+
+/* ====================== LOGIK ====================== */
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+
+function today(){
+  // Testmodus: ?heute=2026-12-05
+  const t = params.get("heute");
+  if (t && /^\d{4}-\d{2}-\d{2}$/.test(t)) { const [y,m,d] = t.split("-").map(Number); return {y,m,d}; }
+  const parts = new Intl.DateTimeFormat("en-CA",{timeZone:CONFIG.timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const get = k => Number(parts.find(p=>p.type===k).value);
+  return {y:get("year"), m:get("month"), d:get("day")};
+}
+const NOW = today();
+function unlocked(n){
+  if (NOW.y > CONFIG.year) return true;
+  if (NOW.y < CONFIG.year || NOW.m < 12) return false;
+  return NOW.d >= n;
+}
+function isToday(n){ return NOW.y===CONFIG.year && NOW.m===12 && NOW.d===n; }
+
+function loadOpened(){
+  try { return new Set(JSON.parse(localStorage.getItem(CONFIG.storageKey) || "[]")); } catch(e){ return new Set(); }
+}
+function saveOpened(){
+  try { localStorage.setItem(CONFIG.storageKey, JSON.stringify([...opened])); } catch(e){}
+}
+if (params.has("reset")) { try { localStorage.removeItem(CONFIG.storageKey); } catch(e){} }
+const opened = loadOpened();
+
+let toastTimer;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 2600);
+}
+
+function build(){
+  $("#title-text").textContent = CONFIG.title;
+  $("#subtitle").textContent = CONFIG.subtitle;
+  const grid = $("#grid");
+  CONFIG.order.forEach((n,i) => {
+    const b = document.createElement("button");
+    b.className = "cell"; b.dataset.day = n;
+    b.setAttribute("aria-label", "Türchen " + n);
+    const fest = !!DAYS[n-1].fest;
+    if (fest) b.classList.add("fest");
+    const color = fest ? CONFIG.festColor : CONFIG.doorColors[i % CONFIG.doorColors.length];
+    b.innerHTML = `<div class="inside"></div>
+      <div class="door"><div class="face front" style="background:${color};"><span class="num">${n}</span></div><div class="face back"></div></div>`;
+    if (unlocked(n) && opened.has(n)) { b.classList.add("open"); b.querySelector(".inside").innerHTML = chocolate(n); }
+    if (isToday(n)) b.classList.add("today");
+    b.addEventListener("click", () => clickDoor(b, n));
+    grid.appendChild(b);
+  });
+  const before = NOW.y < CONFIG.year || (NOW.y === CONFIG.year && NOW.m < 12);
+  $("#hint").textContent = before
+    ? "Ab dem 1. Dezember öffnet sich jeden Tag ein neues Türchen."
+    : "Klick auf ein Türchen, um es zu öffnen – und auf die Schokolade, um es noch einmal zu lesen.";
+}
+
+function clickDoor(b, n){
+  if (!unlocked(n)) {
+    b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    toast(`Noch ein bisschen Geduld – Türchen ${n} öffnet sich am ${n}. Dezember.`);
+    return;
+  }
+  if (b.classList.contains("open")) { showInfo(n); return; }
+  b.querySelector(".inside").innerHTML = chocolate(n);
+  b.classList.add("open");
+  opened.add(n); saveOpened();
+  setTimeout(() => showInfo(n), 1050);
+}
+
+let current = 0;
+function showInfo(n){
+  current = n;
+  const d = DAYS[n-1], dlg = $("#info");
+  dlg.classList.toggle("fest", !!d.fest);
+  $("#dlg-choco").innerHTML = chocolate(n);
+  $("#dlg-tag").textContent = d.fest ? d.tag : "Türchen " + n;
+  $("#dlg-title").textContent = d.term;
+  const txt = $("#dlg-text"); txt.innerHTML = "";
+  const para = t => { const p = document.createElement("p"); p.className = "lead"; p.textContent = t; txt.appendChild(p); };
+  if (d.fest) {
+    d.greeting.forEach(para);
+    const sig = document.createElement("p"); sig.className = "sig"; sig.textContent = d.sig; txt.appendChild(sig);
+    $("#dlg-cols").hidden = true;
+  } else {
+    para(d.text);
+    $("#dlg-cols").hidden = false;
+    const fill = (sel, arr) => { const ul = $(sel); ul.innerHTML = ""; arr.forEach(x => { const li = document.createElement("li"); li.textContent = x === "__MELDEWEG__" ? CONFIG.meldeweg : x; ul.appendChild(li); }); };
+    fill("#dlg-job", d.job); fill("#dlg-priv", d.priv);
+  }
+  $("#dlg-prev").disabled = !(n > 1 && unlocked(n-1));
+  $("#dlg-next").disabled = !(n < 24 && unlocked(n+1));
+  if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open",""); }
+  dlg.scrollTop = 0;
+}
+function goto(n){
+  const cell = document.querySelector(`.cell[data-day="${n}"]`);
+  if (cell && !cell.classList.contains("open")) {
+    cell.querySelector(".inside").innerHTML = chocolate(n); cell.classList.add("open"); opened.add(n); saveOpened();
+  }
+  showInfo(n);
+}
+$("#dlg-close").addEventListener("click", () => $("#info").close());
+$("#info").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$("#dlg-prev").addEventListener("click", () => goto(current-1));
+$("#dlg-next").addEventListener("click", () => goto(current+1));
+
+function snow(){
+  const s = document.querySelector(".snow");
+  for (let i=0;i<40;i++){
+    const f = document.createElement("i"), size = 2 + Math.random()*3;
+    f.style.left = Math.random()*100 + "%";
+    f.style.width = f.style.height = size + "px";
+    f.style.animationDuration = (8 + Math.random()*10) + "s";
+    f.style.animationDelay = (-Math.random()*18) + "s";
+    s.appendChild(f);
+  }
+}
+build(); snow();
+</script>
+</body>
+</html>
